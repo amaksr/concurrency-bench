@@ -1,0 +1,50 @@
+>> stopped: 5 контейнеров
+######## A: порты по умолчанию
+port range: ['32768', '60999'] tw_reuse: 2
+== подряд
+  go            tw_before=     1 el=   1182 user= 3.84s sys= 1.88s conns= 10001 ok=True
+  go            tw_before= 10001 el=   1718 user= 3.74s sys= 5.00s conns= 10001 ok=True
+  go            tw_before= 16760 el=   1673 user= 3.83s sys= 4.76s conns= 10001 ok=True
+  go            tw_before= 19464 el=   1662 user= 3.73s sys= 4.86s conns= 10001 ok=True
+  go            tw_before= 21587 el=   1650 user= 3.81s sys= 4.59s conns= 10001 ok=True
+== с ожиданием TIME_WAIT
+  (ждали 64 с, TIME_WAIT=0)
+  go            tw_before=     0 el=   1157 user= 3.67s sys= 1.83s conns= 10001 ok=True
+  (ждали 64 с, TIME_WAIT=0)
+  go            tw_before=     0 el=   1176 user= 3.85s sys= 1.84s conns= 10001 ok=True
+  (ждали 64 с, TIME_WAIT=0)
+  go            tw_before=     0 el=   1183 user= 3.69s sys= 1.89s conns= 10001 ok=True
+== go-unlimited: подряд, затем после ожидания
+  (ждали 64 с, TIME_WAIT=0)
+  go-unlimited  tw_before=     0 el=   1331 user= 3.95s sys= 2.09s conns= 13936 ok=True
+  go-unlimited  tw_before= 13935 el=   1815 user= 4.02s sys= 5.23s conns= 13086 ok=True
+  go-unlimited  tw_before= 16407 el=   1808 user= 3.94s sys= 5.07s conns= 14194 ok=True
+== rust-spawn: подряд, затем после ожидания
+  (ждали 64 с, TIME_WAIT=0)
+  rust-spawn    tw_before=     0 el=    994 user= 1.98s sys= 2.00s conns= 10010 ok=True
+  rust-spawn    tw_before= 10011 el=   1568 user= 2.10s sys= 5.36s conns= 10011 ok=True
+  rust-spawn    tw_before= 16929 el=   1502 user= 2.12s sys= 5.02s conns= 10180 ok=True
+== csharp-aot: подряд, затем после ожидания
+  (ждали 61 с, TIME_WAIT=0)
+  csharp-aot    tw_before=     0 el=   1366 user= 1.92s sys= 1.43s conns=  9676 ok=True
+  csharp-aot    tw_before=  9676 el=   1466 user= 1.70s sys= 2.65s conns=  8870 ok=True
+  csharp-aot    tw_before= 15060 el=   1273 user= 1.71s sys= 1.59s conns=  8204 ok=True
+######## B: ip_local_port_range 1024-65535
+port range: ['1024', '65535'] tw_reuse: 2
+== подряд
+  go            tw_before=     1 el=   1195 user= 3.76s sys= 1.87s conns= 10001 ok=True
+  go            tw_before= 10002 el=   1153 user= 3.83s sys= 1.87s conns= 10001 ok=True
+  go            tw_before= 20003 el=   1170 user= 3.72s sys= 1.82s conns= 10001 ok=True
+  go            tw_before= 25594 el=   1120 user= 3.63s sys= 1.92s conns= 10001 ok=True
+  go            tw_before= 28618 el=   1166 user= 3.74s sys= 1.98s conns= 10001 ok=True
+== с ожиданием TIME_WAIT
+  (ждали 61 с, TIME_WAIT=1)
+  go            tw_before=     1 el=   1143 user= 3.73s sys= 1.83s conns= 10001 ok=True
+  (ждали 64 с, TIME_WAIT=0)
+  go            tw_before=     0 el=   1168 user= 3.78s sys= 1.86s conns= 10001 ok=True
+  (ждали 64 с, TIME_WAIT=0)
+  go            tw_before=     0 el=   1179 user= 3.83s sys= 1.87s conns= 10001 ok=True
+>> restored: 5 контейнеров
+5
+
+[exited with code 0]

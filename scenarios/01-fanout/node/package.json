@@ -1,0 +1,9 @@
+{
+  "name": "fanout-node",
+  "private": true,
+  "type": "module",
+  "description": "Fan-out client for concurrency-bench (scenario 01)",
+  "dependencies": {
+    "undici": "8.13.1"
+  }
+}

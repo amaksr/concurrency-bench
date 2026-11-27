@@ -1,0 +1,10 @@
+bin/
+**/target/
+**/.venv/
+__pycache__/
+*.class
+**/obj/
+**/node_modules/
+**/_build/
+**/deps/
+**/.venv-ft/

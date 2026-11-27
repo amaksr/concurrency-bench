@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-27T02:52:38",
+  "platform": "Linux-7.2.10-100.fc43.x86_64-x86_64-with-glibc2.43",
+  "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+  "cores_logical": 24,
+  "ram_gb": 15.5,
+  "versions": {
+    "java": "openjdk version \"25.0.5.1\" 2026-11-17 LTS",
+    "python": "Python 3.14.5",
+    "go": "go1.25",
+    "rustc": "rustc-1.91",
+    "dotnet": "10.0.404",
+    "node": "v26.13.1",
+    "kotlin": "kotlin-2.4.21",
+    "elixir": "Elixir 1.20.5 (compiled with Erlang/OTP 29)",
+    "python-ft": "Python 3.14.5",
+    "cpp": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0"
+  },
+  "profile": "full",
+  "client_cpus": "6-11",
+  "runner_cpus": "12",
+  "cpu_layout": "\u0437\u0430\u0434\u0430\u043d\u0430 \u0432\u0440\u0443\u0447\u043d\u0443\u044e",
+  "reps": 5,
+  "matrix": [
+    1,
+    2,
+    4,
+    6
+  ],
+  "grains": [
+    "coarse",
+    "fine"
+  ],
+  "langs": [
+    "cpp",
+    "go",
+    "rust",
+    "java",
+    "java-vt",
+    "kotlin",
+    "csharp",
+    "node",
+    "elixir",
+    "elixir-workers",
+    "python",
+    "python-ft",
+    "python-procs",
+    "python-procs-chunk"
+  ]
+}

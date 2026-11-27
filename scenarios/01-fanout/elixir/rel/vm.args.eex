@@ -1,0 +1,9 @@
+## Флаги BEAM для замеров.
+##
+## Busy wait: планировщик без работы сначала крутится в холостом цикле (по умолчанию
+## +sbwt medium), и это время ОС засчитывает процессу как CPU. На fan-out с паузами
+## по 50 мс холостые циклы раздувают CPU клиента; для честного сравнения — none.
+## Включить обратно для сравнения: ERL_ZFLAGS="+sbwt medium +sbwtdcpu short +sbwtdio short".
++sbwt none
++sbwtdcpu none
++sbwtdio none

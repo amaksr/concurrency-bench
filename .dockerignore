@@ -1,0 +1,11 @@
+bin/
+results/
+**/target/
+**/.venv/
+**/__pycache__/
+.git/
+**/obj/
+**/node_modules/
+**/_build/
+**/deps/
+**/.venv-ft/

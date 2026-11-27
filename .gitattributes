@@ -1,0 +1,6 @@
+# Все текстовые файлы хранятся с LF.
+* text=auto eol=lf
+*.png binary
+# Shell-скрипты должны оставаться с LF даже при клоне на Windows.
+*.sh text eol=lf
+Dockerfile text eol=lf

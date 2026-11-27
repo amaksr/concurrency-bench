@@ -21,12 +21,17 @@ Elixir 1.20.5 / OTP 29, Python 3.14.5 (и free-threaded 3.14.5t).
 | `cpu.csv` / `.md` / `.json` | Сценарий 03: CPU-bound на 1…N ядрах, 560 прогонов. Дата в `cpu.json` — 27-е: в контейнере время UTC |
 | `cpu-speedup.png` | Сценарий 03: ускорение на 6 ядрах, крупные и мелкие задачи |
 | `host-info.txt` | `lscpu`, governor, память, версия Docker |
-| `time-wait-probe/` | Скрипт и вывод разбора «ловушка TIME_WAIT» из README |
+| `vt-control/` | Сценарий 02, контрольный прогон 27-го к медленному пробуждению virtual threads: Java VT и корутины Kotlin на общем `CompletableFuture`, VT с 1/2/6/12 carrier-потоками; N = 1 000 000, 40 прогонов |
+| `time-wait-probe/` | Скрипт и вывод проверки эфемерных портов и TIME_WAIT (см. «Оговорки» в README) |
 
 **Сценарий 01 снят за четыре прогона** на одном образе и одной методике: `134721` — полный профиль
 (14 вариантов), `173413` — Node.js, `194104` — Kotlin, `223522` — Elixir. В каждом из трёх дополнительных был
 контрольный вариант (Go или `java-warm`), он совпал с полным профилем в пределах 4%; в `fanout.csv` у контрольных
 вариантов оставлены строки полного профиля.
+
+**Контрольный прогон `vt-control/`** повторить:
+`RUNNER=sleepers STOP_CONTAINERS=1 ./scripts/run-isolated.sh --langs java,java-future,java-p1,java-p2,java-p6,java-p12,kotlin,kotlin-future --matrix 1000000 --reps 5`.
+Вариант `java` в нём совпал с основным прогоном в пределах 1% (6,84 против 6,89 с на пробуждение).
 
 Пересобрать таблицы и картинку из этих файлов:
 
@@ -35,6 +40,7 @@ python runner/report.py results/2026-11-26-ryzen-5900x/fanout.csv
 uv run runner/heatmap.py results/2026-11-26-ryzen-5900x/fanout.csv -o fanout-heatmap.png
 uv run runner/sleepers.py --report results/2026-11-26-ryzen-5900x/sleepers.csv
 uv run runner/cpu.py --report results/2026-11-26-ryzen-5900x/cpu.csv
+uv run runner/sleepers.py --report results/2026-11-26-ryzen-5900x/vt-control/sleepers.csv
 uv run runner/charts.py --sleepers results/2026-11-26-ryzen-5900x/sleepers.csv --cpu results/2026-11-26-ryzen-5900x/cpu.csv \
     --title "AMD Ryzen 9 5900X · медианы по 5 повторам"
 ```

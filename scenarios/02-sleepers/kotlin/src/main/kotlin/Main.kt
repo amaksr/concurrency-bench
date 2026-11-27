@@ -5,11 +5,13 @@
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.future.await
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.lang.management.ManagementFactory
 import java.util.Locale
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.system.exitProcess
 
@@ -21,7 +23,12 @@ private fun cpuNs(): Long =
     (ManagementFactory.getOperatingSystemMXBean() as com.sun.management.OperatingSystemMXBean).processCpuTime
 
 fun main(args: Array<String>) {
-    val n = args.toList().chunked(2).firstOrNull { it[0] == "--n" }?.get(1)?.toInt() ?: 100_000
+    val opts = args.toList().chunked(2).filter { it.size == 2 }.associate { it[0] to it[1] }
+    val n = opts["--n"]?.toInt() ?: 100_000
+    // --gate future — контроль к Java: корутины ждут тот же java.util.concurrent.CompletableFuture,
+    // на котором в Java-варианте java-future паркуются virtual threads (await() из kotlinx.coroutines.future).
+    val futureGate = opts["--gate"] == "future"
+    val gateFuture = CompletableFuture<Unit>()
 
     val parked = AtomicInteger()
     val done = AtomicInteger()
@@ -40,7 +47,7 @@ fun main(args: Array<String>) {
             repeat(n) {
                 launch {
                     if (parked.incrementAndGet() == n) allParked.complete(Unit)
-                    gate.await()
+                    if (futureGate) gateFuture.await() else gate.await()
                     done.incrementAndGet()
                 }
             }
@@ -49,13 +56,15 @@ fun main(args: Array<String>) {
             rssParked = rssKb()
             t1 = System.nanoTime()
             gate.complete(Unit)
+            gateFuture.complete(Unit)
         } // coroutineScope ждёт всех детей
         val releaseNs = System.nanoTime() - t1
         String.format(
             Locale.ROOT,
-            "{\"lang\":\"kotlin\",\"n\":%d,\"ok\":%d,\"status\":\"%s\",\"spawn_ms\":%.3f,\"release_ms\":%.3f," +
+            "{\"lang\":\"%s\",\"n\":%d,\"ok\":%d,\"status\":\"%s\",\"spawn_ms\":%.3f,\"release_ms\":%.3f," +
                 "\"rss_base_kb\":%d,\"rss_parked_kb\":%d,\"phase_cpu_ms\":%.1f}",
-            n, done.get(), if (done.get() == n) "ok" else "failed", spawnNs / 1e6, releaseNs / 1e6,
+            if (futureGate) "kotlin-future" else "kotlin", n, done.get(), if (done.get() == n) "ok" else "failed",
+            spawnNs / 1e6, releaseNs / 1e6,
             rssBase, rssParked, (cpuNs() - cpu0) / 1e6
         )
     }

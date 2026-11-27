@@ -100,7 +100,7 @@ public class Main {
         System.out.println(String.format(Locale.ROOT,
                 "{\"lang\":\"%s\",\"n\":%d,\"ok\":%d,\"status\":\"%s\",\"spawn_ms\":%.3f,\"release_ms\":%.3f,"
                         + "\"rss_base_kb\":%d,\"rss_parked_kb\":%d,\"phase_cpu_ms\":%.1f%s}",
-                platform ? "java-platform" : "java", n, done.get(), status, spawnNs / 1e6, releaseNs / 1e6,
+                (platform ? "java-platform" : "java") + (futureGate ? "-future" : ""), n, done.get(), status, spawnNs / 1e6, releaseNs / 1e6,
                 rssBase, rssParked, cpuMs,
                 error == null ? "" : ",\"error\":\"" + error.replace("\"", "'") + "\""));
         System.exit(status.equals("ok") ? 0 : 1);

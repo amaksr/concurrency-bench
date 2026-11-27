@@ -50,7 +50,7 @@ markdown-отчёты, тепловую карту и графики — как 
 | `node` | Node.js 26, один поток + event loop: пул из `concurrency` async-воркеров, `AbortController`, `fetch` (undici) |
 | `node-undici` / `node-http` | то же, `undici.request` / встроенный `node:http` с keep-alive `Agent` |
 | `elixir-warm` | Elixir 1.20 / OTP 29: процесс BEAM на запрос, `concurrency` процессов-воркеров берут индексы из общего `:atomics`, Finch (Mint), после прогрева пула |
-| `elixir-stream-warm` | то же через идиоматичный `Task.async_stream(max_concurrency:)` |
+| `elixir-stream-warm` | то же через стандартный `Task.async_stream(max_concurrency:)` |
 | `python` / `python-uvloop` | `asyncio.TaskGroup` + `Semaphore` + `asyncio.timeout`, aiohttp |
 
 ## Результаты сценария 01
@@ -494,7 +494,8 @@ build.sh                локальная сборка без Docker (Go, JDK 2
 
 - **Запустите на своём железе** (`run.sh --full`) и пришлите папку `results/<дата>-<CPU>/` в PR или issue —
   особенно интересны ARM (Apple Silicon, Graviton) и серверные Xeon/EPYC.
-- **Считаете реализацию неидиоматичной?** Присылайте PR с объяснением и цифрами до/после. Пример, зачем это нужно:
-  идиоматичный `buffer_unordered` оказался почти вдвое медленнее `tokio::spawn` на 10 000 соединений.
+- **Знаете, как написать реализацию правильнее?** Присылайте PR с объяснением и цифрами до/после. Пример, зачем это нужно:
+  `buffer_unordered`, который обычно советуют в документации, оказался почти вдвое медленнее `tokio::spawn`
+  на 10 000 соединений.
 - **Новые языки** (Swift, Bun/Deno): интерфейс CLI и формат вывода описаны в
   [SPEC.md](scenarios/01-fanout/SPEC.md).

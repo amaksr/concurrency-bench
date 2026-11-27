@@ -47,6 +47,13 @@ CLIENTS = {
 # Идиоматичный Task.async + Task.await_many: снятие монитора с :flush на каждой задаче
 # просматривает почтовый ящик главного процесса — O(N) на задачу.
 CLIENTS["elixir-task"] = CLIENTS["elixir"] + ["--mode", "task"]
+# Контроль к медленному пробуждению virtual threads (в профили не входят, только через --langs):
+# один и тот же шлагбаум CompletableFuture у Java VT и у корутин Kotlin
+CLIENTS["java-future"] = CLIENTS["java"] + ["--gate", "future"]
+CLIENTS["kotlin-future"] = CLIENTS["kotlin"] + ["--gate", "future"]
+# и число carrier-потоков планировщика VT (по умолчанию = числу доступных ядер, у клиента их 6).
+for _p in (1, 2, 6, 12):
+    CLIENTS[f"java-p{_p}"] = ["java", f"-Djdk.virtualThreadScheduler.parallelism={_p}"] + CLIENTS["java"][1:]
 if sys.platform != "win32":
     CLIENTS["python-uvloop"] = CLIENTS["python"] + ["--uvloop"]
 # Потоки ОС — базовая линия, миллион их не создать (лимиты ядра и память под стеки).

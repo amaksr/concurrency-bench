@@ -3,23 +3,24 @@
 Воспроизводимые замеры **моделей конкурентности**: горутины, virtual threads, корутины, процессы BEAM, asyncio, tokio.
 Цель — не «какой язык быстрее», а сколько стоит модель конкурентности на типовой задаче и где у каждой подводные камни.
 
-## Запуск одной командой
+## Запуск
 
-Нужен только Docker (Linux, macOS, Windows через WSL2 или Git Bash):
+Нужны git и Docker (Linux, macOS, Windows через WSL2 или Git Bash):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/amaksr/concurrency-bench/main/run.sh | bash            # ~10 мин
-curl -fsSL https://raw.githubusercontent.com/amaksr/concurrency-bench/main/run.sh | bash -s -- --full  # ~70 мин, как в таблицах ниже
+git clone https://github.com/amaksr/concurrency-bench
+cd concurrency-bench
+./run.sh            # ~10 мин; ./run.sh --full — ~70 мин, как в таблицах ниже
 ```
 
-Скрипт скачает исходники в `~/concurrency-bench`, соберёт образ с зафиксированными версиями
+Скрипт соберёт образ с зафиксированными версиями
 (Go 1.25, Rust 1.91, Temurin JDK 25, Kotlin 2.4, .NET 10, Node.js 26, Elixir 1.20 / OTP 29, Python 3.14 + uvloop), сам разложит mock-сервер и клиента по разным
 физическим ядрам и положит результаты в `results/<дата>-<модель CPU>/`: CSV, JSON с описанием машины,
 markdown-отчёты, тепловую карту и графики — как ниже. В систему ничего не устанавливается.
 
 Скрипт прогоняет все сценарии (01 — fan-out, 02 — N ждущих задач, 03 — CPU-bound на 1…N ядрах, 04 — общий кэш);
 один сценарий — `--scenario 01`, `02`, `03` или `04`.
-Из клона репозитория то же самое: `./run.sh` или `./run.sh --full`. Свои параметры — после `--`:
+Свои параметры — после `--`:
 
 ```bash
 ./run.sh --scenario 01 -- --langs go,rust-spawn --matrix 100000x10000 --reps 3

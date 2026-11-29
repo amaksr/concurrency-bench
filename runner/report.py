@@ -83,8 +83,8 @@ def markdown_tables(summary: list[dict]) -> str:
     for n, c in dict.fromkeys((s["n"], s["c"]) for s in summary):
         group = [s for s in summary if (s["n"], s["c"]) == (n, c)]
         theory = group[0]["theory"]
-        parts.append(f"#### N = {n:,} · лимит {c:,} · теоретический минимум {theory:,.0f} мс\n".replace(",", " "))
-        parts.append("| Вариант | Время, мс | К теории | Разброс | CPU клиента, мкс/запрос "
+        parts.append(f"#### N = {n:,} · лимит {c:,} · идеальный минимум {theory:,.0f} мс\n".replace(",", " "))
+        parts.append("| Вариант | Время, мс | К минимуму | Разброс | CPU клиента, мкс/запрос "
                      "| Ядер клиента | Ядер сервера | RSS, МБ |")
         parts.append("|---|---:|---:|---:|---:|---:|---:|---:|")
         for s in sorted(group, key=lambda s: (not s["valid"], s.get("elapsed", 0))):
@@ -117,7 +117,7 @@ def machine_block(machine: dict | None) -> str:
 
 LEGEND = """\
 - **Время** — медиана `elapsed_ms`: от старта первой задачи до завершения последней, без старта рантайма.
-- **К теории** — превышение над `ceil(N / лимит) × задержка`.
+- **К минимуму** — превышение над `ceil(N / лимит) × задержка`.
 - **Разброс** — (max − min) / медиана по прогонам.
 - **CPU клиента** — user+system время клиента на один запрос (у `*-warm` — без фазы прогрева).
 - **Ядер клиента / сервера** — CPU-время / wall-время: сколько ядер реально было занято.

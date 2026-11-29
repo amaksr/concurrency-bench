@@ -21,15 +21,17 @@ RUNNER_ARGS=()
 
 usage() {
   cat <<'EOF'
-Использование: run.sh [--quick | --full] [--scenario 01|02|03|all] [-- флаги раннера]
+Использование: run.sh [--quick | --full] [--scenario 01|02|03|04|all] [-- флаги раннера]
 
-  --quick     быстрая проверка, ~8 минут (по умолчанию)
-  --full      всё, что опубликовано в README, ~60 минут
-  --scenario  01 — fan-out, 02 — N ждущих задач, 03 — CPU-bound на 1…N ядрах, all — все (по умолчанию)
-  --          дальше — флаги раннера выбранного сценария (только вместе с --scenario 01, 02 или 03):
+  --quick     быстрая проверка, ~10 минут (по умолчанию)
+  --full      всё, что опубликовано в README, ~70 минут
+  --scenario  01 — fan-out, 02 — N ждущих задач, 03 — CPU-bound на 1…N ядрах, 04 — общий кэш,
+              all — все (по умолчанию)
+  --          дальше — флаги раннера выбранного сценария (только вместе с --scenario 01, 02, 03 или 04):
               --scenario 01 -- --langs go,rust --matrix 10000x1000 --reps 3
               --scenario 02 -- --langs go,java --matrix 1000000 --reps 3
               --scenario 03 -- --langs go,python,python-ft --matrix 1,6 --reps 3
+              --scenario 04 -- --parts flight --langs java,java-future --reps 3
 
 Переменные окружения:
   BENCH_DIR   куда положить исходники (по умолчанию ~/concurrency-bench)
@@ -48,9 +50,9 @@ while (($#)); do
   esac
   shift
 done
-case "$SCENARIO" in 01|02|03|all) ;; *) echo "--scenario: 01, 02, 03 или all" >&2; exit 2 ;; esac
+case "$SCENARIO" in 01|02|03|04|all) ;; *) echo "--scenario: 01, 02, 03, 04 или all" >&2; exit 2 ;; esac
 if [[ "$SCENARIO" == "all" && ${#RUNNER_ARGS[@]} -gt 0 ]]; then
-  echo "Флаги раннера после -- у сценариев разные: укажите --scenario 01, 02 или 03" >&2; exit 2
+  echo "Флаги раннера после -- у сценариев разные: укажите --scenario 01, 02, 03 или 04" >&2; exit 2
 fi
 
 say()  { printf '\033[1;34m>> %s\033[0m\n' "$*"; }
@@ -134,6 +136,15 @@ if [[ "$SCENARIO" == "03" || "$SCENARIO" == "all" ]]; then
   docker run --rm --hostname "$TAG"     -v "$HOST_RESULTS:/bench/results"     --entrypoint uv "$IMAGE" run runner/cpu.py     --profile "$PROFILE" --cpus auto ${RUNNER_ARGS[@]+"${RUNNER_ARGS[@]}"}     || warn "В сценарии 03 есть невалидные прогоны — см. вывод выше и CSV."
 fi
 
+if [[ "$SCENARIO" == "04" || "$SCENARIO" == "all" ]]; then
+  say "Сценарий 04, общий кэш: профиль $PROFILE"
+  docker run --rm --hostname "$TAG" \
+    -v "$HOST_RESULTS:/bench/results" \
+    --entrypoint uv "$IMAGE" run runner/cache.py \
+    --profile "$PROFILE" --cpus auto ${RUNNER_ARGS[@]+"${RUNNER_ARGS[@]}"} \
+    || warn "В сценарии 04 есть невалидные прогоны — см. вывод выше и CSV."
+fi
+
 # --- 6. Тепловая карта по свежему CSV ---
 LATEST_CSV=""
 [[ "$SCENARIO" == "01" || "$SCENARIO" == "all" ]] && LATEST_CSV=$(cd "$SRC" && ls -t results/*/fanout-*.csv 2>/dev/null | head -1 || true)
@@ -172,6 +183,8 @@ LATEST2=""
 [[ "$SCENARIO" == "02" || "$SCENARIO" == "all" ]] && LATEST2=$(ls -t "$SRC"/results/*/sleepers-*.md 2>/dev/null | head -1 || true)
 LATEST3=""
 [[ "$SCENARIO" == "03" || "$SCENARIO" == "all" ]] && LATEST3=$(ls -t "$SRC"/results/*/cpu-*.md 2>/dev/null | head -1 || true)
+LATEST4=""
+[[ "$SCENARIO" == "04" || "$SCENARIO" == "all" ]] && LATEST4=$(ls -t "$SRC"/results/*/cache-*.md 2>/dev/null | head -1 || true)
 HEATMAP="$SRC/${LATEST_CSV%.csv}-heatmap.png"
 echo
 say "Готово."
@@ -183,4 +196,5 @@ if [[ -n "$LATEST2_CSV" && -f "$MEMORY_PNG" ]]; then echo "   График па�
 if [[ -n "$LATEST3" ]]; then echo "   Отчёт «CPU-bound»: $LATEST3"; fi
 SPEEDUP_PNG="$SRC/${LATEST3_CSV%.csv}-speedup.png"
 if [[ -n "$LATEST3_CSV" && -f "$SPEEDUP_PNG" ]]; then echo "   График ускорения: $SPEEDUP_PNG"; fi
+if [[ -n "$LATEST4" ]]; then echo "   Отчёт «Общий кэш»: $LATEST4"; fi
 echo "   Поделиться результатами: откройте issue или PR в $REPO с папкой $(dirname "${LATEST_CSV:-results/$(date -u +%F)-$TAG/x}")/"

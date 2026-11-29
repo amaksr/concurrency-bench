@@ -19,6 +19,7 @@ Elixir 1.20.5 / OTP 29, Python 3.14.5 (и free-threaded 3.14.5t).
 | `sleepers.csv` / `.md` / `.json` | Сценарий 02: N ждущих задач, 160 прогонов |
 | `sleepers-memory.png` | Сценарий 02: память на ждущую задачу |
 | `cpu.csv` / `.md` / `.json` | Сценарий 03: CPU-bound на 1…N ядрах, 560 прогонов. Дата в `cpu.json` — 27-е: в контейнере время UTC |
+| `cache.csv` / `.md` / `.json` | Сценарий 04: общий кэш, 495 прогонов. Снят 27-го (в `cache.json` — 28-е: в контейнере время UTC) |
 | `cpu-speedup.png` | Сценарий 03: ускорение на 6 ядрах, крупные и мелкие задачи |
 | `host-info.txt` | `lscpu`, governor, память, версия Docker |
 | `vt-control/` | Сценарий 02, контрольный прогон 27-го к медленному пробуждению virtual threads: Java VT и корутины Kotlin на общем `CompletableFuture`, VT с 1/2/6/12 carrier-потоками; N = 1 000 000, 40 прогонов |
@@ -37,9 +38,11 @@ Elixir 1.20.5 / OTP 29, Python 3.14.5 (и free-threaded 3.14.5t).
 
 ```bash
 python runner/report.py results/2026-11-26-ryzen-5900x/fanout.csv
-uv run runner/heatmap.py results/2026-11-26-ryzen-5900x/fanout.csv -o fanout-heatmap.png
+uv run runner/heatmap.py results/2026-11-26-ryzen-5900x/fanout.csv -o results/2026-11-26-ryzen-5900x/fanout-heatmap.png \
+    --title "Fan-out · AMD Ryzen 9 5900X · медианы по 5 повторам"
 uv run runner/sleepers.py --report results/2026-11-26-ryzen-5900x/sleepers.csv
 uv run runner/cpu.py --report results/2026-11-26-ryzen-5900x/cpu.csv
+uv run runner/cache.py --report results/2026-11-26-ryzen-5900x/cache.csv
 uv run runner/sleepers.py --report results/2026-11-26-ryzen-5900x/vt-control/sleepers.csv
 uv run runner/charts.py --sleepers results/2026-11-26-ryzen-5900x/sleepers.csv --cpu results/2026-11-26-ryzen-5900x/cpu.csv \
     --title "AMD Ryzen 9 5900X · медианы по 5 повторам"

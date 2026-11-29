@@ -1,0 +1,13 @@
+[package]
+name = "cache-rust"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+dashmap = "6"
+tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
+libc = "0.2"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"

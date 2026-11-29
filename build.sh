@@ -36,6 +36,14 @@ echo "== 03 java";   (rm -rf bin/java-cpu && javac -d bin/java-cpu $S3/java/Main
 echo "== 03 kotlin"; (cd $S3/kotlin && ${MVN:-mvn} -q -B package dependency:copy-dependencies -DoutputDirectory=target/lib && rm -rf ../../../bin/kotlin-cpu && mkdir -p ../../../bin/kotlin-cpu && cp -r target/classes target/lib ../../../bin/kotlin-cpu/)
 echo "== 03 csharp"; (cd $S3/csharp && dotnet publish -c Release -o ../../../bin/csharp-cpu -v q --nologo && rm -rf obj bin)
 echo "== 03 elixir"; (cd $S3/elixir && MIX_ENV=prod mix release --overwrite --quiet && rm -rf ../../../bin/elixir-cpu && cp -r _build/prod/rel/cpu ../../../bin/elixir-cpu)
+# --- сценарий 04-cache (Node.js и Python запускаются из исходников; python-ft — окружение сценария 03) ---
+S4=scenarios/04-cache
+echo "== 04 go";     (cd $S4/go && go build -o "../../../bin/cache-go$EXE" .)
+echo "== 04 rust";   (cd $S4/rust && cargo build --release -q && cp "target/release/cache-rust$EXE" ../../../bin/)
+echo "== 04 java";   (rm -rf bin/java-cache && javac -d bin/java-cache $S4/java/Main.java)
+echo "== 04 kotlin"; (cd $S4/kotlin && ${MVN:-mvn} -q -B package dependency:copy-dependencies -DoutputDirectory=target/lib && rm -rf ../../../bin/kotlin-cache && mkdir -p ../../../bin/kotlin-cache && cp -r target/classes target/lib ../../../bin/kotlin-cache/)
+echo "== 04 csharp"; (cd $S4/csharp && dotnet publish -c Release -o ../../../bin/csharp-cache -v q --nologo && rm -rf obj bin)
+echo "== 04 elixir"; (cd $S4/elixir && MIX_ENV=prod mix release --overwrite --quiet && rm -rf ../../../bin/elixir-cache && cp -r _build/prod/rel/cache ../../../bin/elixir-cache)
 # Free-threaded CPython (python-ft): uv скачает сборку 3.14t, если её нет.
 echo "== 03 python-ft"; (uv venv -q --allow-existing --python 3.14t $S3/python/.venv-ft) || echo "   python-ft пропущен"
 echo "done"

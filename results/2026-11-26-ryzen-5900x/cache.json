@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-28T02:09:28",
+  "platform": "Linux-7.2.10-100.fc43.x86_64-x86_64-with-glibc2.43",
+  "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+  "cores_logical": 24,
+  "ram_gb": 15.5,
+  "versions": {
+    "java": "openjdk version \"25.0.5.1\" 2026-11-17 LTS",
+    "python": "Python 3.14.5",
+    "go": "go1.25",
+    "rustc": "rustc-1.91",
+    "dotnet": "10.0.404",
+    "node": "v26.13.1",
+    "kotlin": "kotlin-2.4.21",
+    "elixir": "Elixir 1.20.5 (compiled with Erlang/OTP 29)",
+    "python-ft": "Python 3.14.5"
+  },
+  "profile": "full",
+  "client_cpus": "6-11",
+  "runner_cpus": "12",
+  "cpu_layout": "\u0437\u0430\u0434\u0430\u043d\u0430 \u0432\u0440\u0443\u0447\u043d\u0443\u044e",
+  "reps": 5,
+  "parts": [
+    "hits",
+    "flight"
+  ],
+  "matrix": [
+    1,
+    2,
+    4,
+    6
+  ],
+  "mixes": [
+    "read",
+    "write"
+  ],
+  "langs": {
+    "hits": [
+      "go",
+      "go-syncmap",
+      "rust",
+      "rust-dashmap",
+      "java",
+      "csharp",
+      "node",
+      "python",
+      "python-ft",
+      "elixir-ets",
+      "elixir-genserver"
+    ],
+    "flight": [
+      "go",
+      "rust",
+      "java",
+      "java-future",
+      "kotlin",
+      "csharp",
+      "csharp-lazy",
+      "node",
+      "python",
+      "python-naive",
+      "elixir"
+    ]
+  },
+  "keys": 100000,
+  "flight": {
+    "requests": 10000,
+    "keys": 100,
+    "load_ms": 100
+  }
+}

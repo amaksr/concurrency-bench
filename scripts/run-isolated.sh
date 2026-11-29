@@ -4,6 +4,7 @@
 #   STOP_CONTAINERS=1 ./scripts/run-isolated.sh --reps 5
 #   RUNNER=sleepers STOP_CONTAINERS=1 ./scripts/run-isolated.sh --profile full   # сценарий 02
 #   RUNNER=cpu STOP_CONTAINERS=1 ./scripts/run-isolated.sh --profile full        # сценарий 03
+#   RUNNER=cache STOP_CONTAINERS=1 ./scripts/run-isolated.sh --profile full      # сценарий 04
 #
 # STOP_CONTAINERS=1 — на время замеров остановить все запущенные контейнеры
 # и гарантированно запустить их обратно (trap на EXIT/INT/TERM/HUP).

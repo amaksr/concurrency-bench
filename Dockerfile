@@ -11,10 +11,12 @@ COPY mock-server/ mock-server/
 COPY scenarios/01-fanout/go/ scenarios/01-fanout/go/
 COPY scenarios/02-sleepers/go/ scenarios/02-sleepers/go/
 COPY scenarios/03-cpu/go/ scenarios/03-cpu/go/
+COPY scenarios/04-cache/go/ scenarios/04-cache/go/
 RUN cd mock-server && CGO_ENABLED=0 go build -o /out/mock-server . \
  && cd /src/scenarios/01-fanout/go && CGO_ENABLED=0 go build -o /out/fanout-go . \
  && cd /src/scenarios/02-sleepers/go && CGO_ENABLED=0 go build -o /out/sleepers-go . \
- && cd /src/scenarios/03-cpu/go && CGO_ENABLED=0 go build -o /out/cpu-go .
+ && cd /src/scenarios/03-cpu/go && CGO_ENABLED=0 go build -o /out/cpu-go . \
+ && cd /src/scenarios/04-cache/go && CGO_ENABLED=0 go build -o /out/cache-go .
 
 # ---------- Rust ----------
 FROM rust:1.91-bookworm AS rust-build
@@ -25,6 +27,8 @@ COPY scenarios/02-sleepers/rust/ /src2/
 RUN cd /src2 && cargo build --release && cp target/release/sleepers-rust /out/
 COPY scenarios/03-cpu/rust/ /src3/
 RUN cd /src3 && cargo build --release && cp target/release/cpu-rust /out/
+COPY scenarios/04-cache/rust/ /src4/
+RUN cd /src4 && cargo build --release && cp target/release/cache-rust /out/
 # C++ (сценарий 03) — g++ из того же образа (buildpack-deps); libstdc++ статически,
 # чтобы бинарник не зависел от её версии в runtime-образе.
 COPY scenarios/03-cpu/cpp/ /src-cpp/
@@ -44,6 +48,8 @@ COPY scenarios/02-sleepers/java/Main.java /src2/
 RUN javac -d /out/java-sleepers /src2/Main.java
 COPY scenarios/03-cpu/java/Main.java /src3/
 RUN javac -d /out/java-cpu /src3/Main.java
+COPY scenarios/04-cache/java/Main.java /src4/
+RUN javac -d /out/java-cache /src4/Main.java
 
 # ---------- Kotlin 2.4 на той же JVM (Maven: корутины + Ktor CIO) ----------
 FROM maven:3.9-eclipse-temurin-25 AS kotlin-build
@@ -64,6 +70,12 @@ RUN mvn -q -B dependency:go-offline
 COPY scenarios/03-cpu/kotlin/src/ src/
 RUN mvn -q -B package dependency:copy-dependencies -DoutputDirectory=target/lib \
  && mkdir -p /out/kotlin-cpu && cp -r target/classes target/lib /out/kotlin-cpu/
+WORKDIR /src4
+COPY scenarios/04-cache/kotlin/pom.xml .
+RUN mvn -q -B dependency:go-offline
+COPY scenarios/04-cache/kotlin/src/ src/
+RUN mvn -q -B package dependency:copy-dependencies -DoutputDirectory=target/lib \
+ && mkdir -p /out/kotlin-cache && cp -r target/classes target/lib /out/kotlin-cache/
 
 # ---------- C# / .NET 10: JIT (self-contained) и Native AOT ----------
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS dotnet-build
@@ -84,6 +96,9 @@ RUN cd /src2 && RID=linux-$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo x6
 COPY scenarios/03-cpu/csharp/ /src3/
 RUN cd /src3 && RID=linux-$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo x64) \
  && dotnet publish -c Release -r "$RID" --self-contained -o /out/csharp-cpu
+COPY scenarios/04-cache/csharp/ /src4/
+RUN cd /src4 && RID=linux-$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo x64) \
+ && dotnet publish -c Release -r "$RID" --self-contained -o /out/csharp-cache
 
 # ---------- Node.js 26 LTS (undici) ----------
 FROM node:26-bookworm-slim AS node-build
@@ -108,6 +123,9 @@ RUN mix release --quiet && cp -r _build/prod/rel/sleepers /out-sleepers
 WORKDIR /src3
 COPY scenarios/03-cpu/elixir/ .
 RUN mix release --quiet && cp -r _build/prod/rel/cpu /out-cpu
+WORKDIR /src4
+COPY scenarios/04-cache/elixir/ .
+RUN mix release --quiet && cp -r _build/prod/rel/cache /out-cache
 
 # ---------- runtime: JRE 25 + uv + Python 3.14 ----------
 FROM eclipse-temurin:25-jre
@@ -130,6 +148,7 @@ COPY runner/ runner/
 RUN uv run runner/fanout.py --help > /dev/null \
  && uv run runner/sleepers.py --help > /dev/null \
  && uv run runner/cpu.py --help > /dev/null \
+ && uv run runner/cache.py --help > /dev/null \
  && uv run runner/heatmap.py --help > /dev/null \
  && uv run runner/charts.py --help > /dev/null
 
@@ -138,13 +157,16 @@ COPY --from=rust-build /out/      bin/
 COPY --from=java-build /out/java  bin/java
 COPY --from=java-build /out/java-sleepers bin/java-sleepers
 COPY --from=java-build /out/java-cpu bin/java-cpu
+COPY --from=java-build /out/java-cache bin/java-cache
 COPY --from=kotlin-build /out/kotlin bin/kotlin
 COPY --from=kotlin-build /out/kotlin-sleepers bin/kotlin-sleepers
 COPY --from=kotlin-build /out/kotlin-cpu bin/kotlin-cpu
+COPY --from=kotlin-build /out/kotlin-cache bin/kotlin-cache
 COPY --from=dotnet-build /out/csharp     bin/csharp
 COPY --from=dotnet-build /out/csharp-aot bin/csharp-aot
 COPY --from=dotnet-build /out/csharp-sleepers bin/csharp-sleepers
 COPY --from=dotnet-build /out/csharp-cpu bin/csharp-cpu
+COPY --from=dotnet-build /out/csharp-cache bin/csharp-cache
 # Бинарнику node нужны glibc, libstdc++ и libatomic — последней в базовом образе нет.
 # libsctp1 — без неё ERTS при старте пишет предупреждение в stderr (модуль socket).
 RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 libsctp1 && rm -rf /var/lib/apt/lists/*
@@ -153,6 +175,7 @@ COPY --from=node-build /src/ bin/node/
 COPY --from=elixir-build /out/ bin/elixir/
 COPY --from=elixir-build /out-sleepers/ bin/elixir-sleepers/
 COPY --from=elixir-build /out-cpu/ bin/elixir-cpu/
+COPY --from=elixir-build /out-cache/ bin/elixir-cache/
 COPY scenarios/ scenarios/
 
 ENTRYPOINT ["uv", "run", "runner/fanout.py"]
